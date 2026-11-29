@@ -17,7 +17,8 @@ def calculate_angle(A, B, C):
     a = np.linalg.norm(B - C)
     b = np.linalg.norm(A - C)
     c = np.linalg.norm(A - B)
-    return math.degrees(math.acos((a**2 + c**2 - b**2) / (2 * a * c)))
+    cos_angle = max(-1.0, min(1.0, (a**2 + c**2 - b**2) / (2 * a * c)))
+    return math.degrees(math.acos(cos_angle))
 
 def analyze_squat(keypoints):
     """Analyze squat form using keypoints"""
@@ -28,13 +29,13 @@ def analyze_squat(keypoints):
         feedback = ["❕ Note: Please position yourself so that your side is facing the camera."]
         rhip, rknee, rankle = keypoints[11], keypoints[13], keypoints[15]
         lhip, lknee, lankle = keypoints[12], keypoints[14], keypoints[16]
-        rknee_angle = calculate_angle(rhip, rknee, rankle)
-        lknee_angle = calculate_angle(lhip, lknee, lankle)
-
 
         if any(keypoint[0:2] == [0, 0] for keypoint in [rhip, rknee, rankle, lhip, lknee, lankle]):
             feedback.append("Try adjusting your position so I can see your legs better.")
             return feedback
+
+        rknee_angle = calculate_angle(rhip, rknee, rankle)
+        lknee_angle = calculate_angle(lhip, lknee, lankle)
 
         # Analyze squat depth - adjusted for proper squat form
         # Parallel squat is around 90°, quarter squat ~120°, deep squat ~70°
@@ -65,7 +66,7 @@ def analyze_squat(keypoints):
         shin_angle = calculate_angle(rankle, rknee, [rknee[0], rknee[1] + 100, 0])
         if shin_angle < 10:
             pass
-        if shin_angle > 40:
+        elif shin_angle > 40:
             feedback.append("❌ Small adjustment needed - try keeping your shins more vertical")
         elif shin_angle < 25:
             feedback.append("❌ Allow your knees to track forward a bit more")
